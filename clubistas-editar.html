@@ -1,1 +1,668 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editar Clubista | EngQuímica</title>
+
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f8fafc;color:#1e293b}
+[hidden]{display:none!important}
+header{background:#6d28d9;color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}
+header h1{margin:0;font-size:25px}
+header p{color:#ede9fe;font-size:13px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff50;padding:12px;border-radius:8px}
+main{max-width:1000px;margin:auto;padding:25px 15px;min-height:75vh}
+section{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:22px;margin-bottom:18px}
+h2{color:#6d28d9;font-size:19px}
+label{display:block;font-weight:bold;font-size:13px;margin-bottom:8px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.full{grid-column:1/-1}
+button{padding:13px 20px;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+.search{background:#6d28d9;color:white;margin-top:12px}
+.edit{background:#2563eb;color:white}
+.save{background:#15803d;color:white}
+.cancel{background:#e2e8f0;color:#334155}
+.item{border:1px solid #e2e8f0;border-radius:8px;padding:15px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.item p{font-size:13px;color:#64748b}
+#loading{text-align:center;padding:40px;color:#6d28d9}
+#message{padding:12px;font-size:14px}
+footer{text-align:center;background:#e2e8f0;padding:20px;font-size:12px;color:#64748b}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<div id="loading">Verificando acesso...</div>
+
+<div id="app" hidden>
+
+<header>
+<div>
+<h1>Editar Clubista</h1>
+<p>EngQuímica — Clube de Ciências</p>
+</div>
+<a href="clubistas.html">← Voltar aos Clubistas</a>
+</header>
+
+<main>
+
+<section>
+
+<h2>Pesquisar clubista</h2>
+
+<form id="searchForm">
+
+<label for="busca">Nome completo ou CPF</label>
+
+<input id="busca" placeholder="Digite o nome ou CPF">
+
+<button class="search" type="submit">
+Pesquisar
+</button>
+
+</form>
+
+<div id="resultados"></div>
+
+</section>
+
+<form id="editarForm" hidden>
+
+<section>
+
+<h2>Dados pessoais</h2>
+
+<div class="grid">
+
+<div class="full">
+<label for="nome_completo">Nome completo *</label>
+<input id="nome_completo" required>
+</div>
+
+<div class="full">
+<label for="data_nascimento">Data de nascimento *</label>
+<input id="data_nascimento" type="date" required>
+</div>
+
+<div>
+<label for="cpf">CPF *</label>
+<input id="cpf" maxlength="14" inputmode="numeric" required>
+</div>
+
+<div>
+<label for="rg">RG</label>
+<input id="rg">
+</div>
+
+</div>
+
+</section>
+
+<section>
+
+<h2>Dados do responsável</h2>
+
+<div class="grid">
+
+<div class="full">
+<label for="responsavel">Nome completo do responsável</label>
+<input id="responsavel">
+</div>
+
+<div>
+<label for="cpf_responsavel">CPF do responsável</label>
+<input id="cpf_responsavel" maxlength="14" inputmode="numeric">
+</div>
+
+<div>
+<label for="rg_responsavel">RG do responsável</label>
+<input id="rg_responsavel">
+</div>
+
+</div>
+
+</section>
+
+<section>
+
+<h2>Endereço residencial</h2>
+
+<div class="grid">
+
+<div>
+<label for="rua">Rua *</label>
+<input id="rua" required>
+</div>
+
+<div>
+<label for="numero">Número *</label>
+<input id="numero" required>
+</div>
+
+<div>
+<label for="bairro">Bairro *</label>
+<input id="bairro" required>
+</div>
+
+<div>
+<label for="cep">CEP *</label>
+<input id="cep" maxlength="9" inputmode="numeric" required>
+</div>
+
+<div>
+<label for="cidade">Cidade *</label>
+<input id="cidade" required>
+</div>
+
+<div>
+<label for="uf">UF *</label>
+<select id="uf" required></select>
+</div>
+
+</div>
+
+</section>
+
+<button type="submit" id="salvar" class="save">
+Salvar alterações
+</button>
+
+<button type="button" id="cancelar" class="cancel">
+Cancelar
+</button>
+
+</form>
+
+<p id="message" role="status"></p>
+
+</main>
+
+<footer>EngQuímica | Clube de Ciências | Edição</footer>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://lxqyqpoqivwcelpfyfgo.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_VUC845r4HIRI08-6sfTY9Q_g8qyj0Y-";
+
+const $ = id => document.getElementById(id);
+
+const valor = id => $(id).value.trim();
+
+const numeros = texto => texto.replace(/\D/g,"");
+
+let client;
+let currentUser;
+let selecionado = null;
+
+const campos = [
+
+    "nome_completo",
+    "data_nascimento",
+    "cpf",
+    "rg",
+    "responsavel",
+    "cpf_responsavel",
+    "rg_responsavel",
+    "rua",
+    "numero",
+    "bairro",
+    "cep",
+    "cidade",
+    "uf"
+
+];
+
+const estados = [
+"AC","AL","AP","AM","BA","CE","DF","ES","GO",
+"MA","MT","MS","MG","PA","PB","PR","PE","PI",
+"RJ","RN","RS","RO","RR","SC","SP","SE","TO"
+];
+
+estados.forEach(uf=>{
+
+    const option = document.createElement("option");
+
+    option.value = uf;
+    option.textContent = uf;
+
+    $("uf").append(option);
+
+});
+
+const hoje = new Date();
+
+$("data_nascimento").max =
+hoje.getFullYear() + "-" +
+String(hoje.getMonth()+1).padStart(2,"0") + "-" +
+String(hoje.getDate()).padStart(2,"0");
+
+function mensagem(texto,sucesso){
+
+    $("message").textContent = texto;
+
+    $("message").style.color =
+    sucesso ? "#15803d" : "#dc2626";
+
+}
+
+async function iniciar(){
+
+    try{
+
+        client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const {data,error} = await client.auth.getUser();
+
+        if(error || !data.user){
+
+            location.replace("index.html");
+            return;
+
+        }
+
+        currentUser = data.user;
+
+        client.auth.onAuthStateChange((event,session)=>{
+
+            if(!session){
+
+                $("app").hidden = true;
+                location.replace("index.html");
+
+            }
+
+        });
+
+        $("loading").hidden = true;
+        $("app").hidden = false;
+
+    }catch(error){
+
+        $("loading").textContent =
+        "Erro ao verificar o acesso.";
+
+    }
+
+}
+
+function formatarCPF(cpf){
+
+    return numeros(String(cpf || ""))
+        .slice(0,11)
+        .replace(/(\d{3})(\d)/,"$1.$2")
+        .replace(/(\d{3})(\d)/,"$1.$2")
+        .replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+
+}
+
+function formatarCEP(cep){
+
+    return numeros(String(cep || ""))
+        .slice(0,8)
+        .replace(/(\d{5})(\d)/,"$1-$2");
+
+}
+
+["cpf","cpf_responsavel"].forEach(id=>{
+
+    $(id).addEventListener("input",function(){
+
+        this.value = formatarCPF(this.value);
+
+    });
+
+});
+
+$("cep").addEventListener("input",function(){
+
+    this.value = formatarCEP(this.value);
+
+});
+
+function validarCPF(cpf){
+
+    cpf = numeros(cpf);
+
+    if(cpf.length !== 11) return false;
+
+    if(/^(\d)\1{10}$/.test(cpf)) return false;
+
+    for(let etapa=9; etapa<=10; etapa++){
+
+        let soma=0;
+
+        for(let i=0;i<etapa;i++){
+
+            soma += Number(cpf[i])*(etapa+1-i);
+
+        }
+
+        let digito=(soma*10)%11;
+
+        if(digito===10) digito=0;
+
+        if(digito!==Number(cpf[etapa])) return false;
+
+    }
+
+    return true;
+
+}
+
+async function pesquisar(){
+
+    if(!currentUser) return;
+
+    selecionado = null;
+
+    $("editarForm").hidden = true;
+    $("resultados").textContent = "Pesquisando...";
+    $("message").textContent = "";
+
+    const termo = valor("busca");
+
+    let query = client
+        .from("clubistas")
+        .select("id,nome_completo,cpf")
+        .eq("criado_por",currentUser.id);
+
+    if(termo){
+
+        if(/^[\d.\-\s]+$/.test(termo)){
+
+            query = query.like(
+                "cpf","%"+numeros(termo)+"%"
+            );
+
+        }else{
+
+            query = query.ilike(
+                "nome_completo","%"+termo+"%"
+            );
+
+        }
+
+    }
+
+    try{
+
+        const {data,error} = await query
+            .order("nome_completo")
+            .limit(100);
+
+        if(error) throw error;
+
+        $("resultados").replaceChildren();
+
+        if(!data.length){
+
+            $("resultados").textContent =
+            "Nenhum clubista encontrado.";
+
+            return;
+
+        }
+
+        data.forEach(clubista=>{
+
+            const item = document.createElement("div");
+            item.className = "item";
+
+            const info = document.createElement("div");
+
+            const nome = document.createElement("strong");
+            nome.textContent = clubista.nome_completo;
+
+            const cpf = document.createElement("p");
+            cpf.textContent =
+            "CPF: "+formatarCPF(clubista.cpf);
+
+            info.append(nome,cpf);
+
+            const botao = document.createElement("button");
+            botao.className = "edit";
+            botao.textContent = "Editar";
+
+            botao.onclick = ()=>carregar(clubista.id);
+
+            item.append(info,botao);
+
+            $("resultados").append(item);
+
+        });
+
+    }catch(error){
+
+        $("resultados").textContent =
+        "Erro ao pesquisar clubistas.";
+
+    }
+
+}
+
+async function carregar(id){
+
+    selecionado = null;
+    $("editarForm").hidden = true;
+
+    try{
+
+        const {data,error} = await client
+            .from("clubistas")
+            .select(campos.join(","))
+            .eq("id",id)
+            .eq("criado_por",currentUser.id)
+            .single();
+
+        if(error) throw error;
+
+        selecionado = id;
+
+        campos.forEach(campo=>{
+
+            $(campo).value = data[campo] ?? "";
+
+        });
+
+        $("cpf").value = formatarCPF(data.cpf);
+
+        $("cpf_responsavel").value =
+        formatarCPF(data.cpf_responsavel);
+
+        $("cep").value = formatarCEP(data.cep);
+
+        $("editarForm").hidden = false;
+
+        $("message").textContent = "";
+
+        $("editarForm").scrollIntoView({
+            behavior:"smooth"
+        });
+
+    }catch(error){
+
+        mensagem("Erro ao carregar o cadastro.",false);
+
+    }
+
+}
+
+$("searchForm").addEventListener("submit",event=>{
+
+    event.preventDefault();
+    pesquisar();
+
+});
+
+$("cancelar").onclick = ()=>{
+
+    selecionado = null;
+
+    $("editarForm").hidden = true;
+
+    $("message").textContent = "";
+
+};
+
+$("editarForm").addEventListener("submit",async event=>{
+
+    event.preventDefault();
+
+    if(!selecionado || !currentUser) return;
+
+    if(!validarCPF(valor("cpf"))){
+
+        mensagem("CPF do clubista inválido.",false);
+        return;
+
+    }
+
+    if(valor("cpf_responsavel") &&
+       !validarCPF(valor("cpf_responsavel"))){
+
+        mensagem("CPF do responsável inválido.",false);
+        return;
+
+    }
+
+    if(numeros(valor("cep")).length!==8){
+
+        mensagem("CEP inválido.",false);
+        return;
+
+    }
+
+    const obrigatorios = [
+        "nome_completo","data_nascimento",
+        "rua","numero","bairro","cidade","uf"
+    ];
+
+    if(obrigatorios.some(campo=>!valor(campo))){
+
+        mensagem("Preencha os campos obrigatórios.",false);
+        return;
+
+    }
+
+    if(valor("data_nascimento") >
+       $("data_nascimento").max){
+
+        mensagem("Data de nascimento inválida.",false);
+        return;
+
+    }
+
+    const nascimento = new Date(
+        valor("data_nascimento")+"T00:00:00"
+    );
+
+    const limite = new Date();
+
+    limite.setHours(0,0,0,0);
+    limite.setFullYear(limite.getFullYear()-18);
+
+    if(nascimento>limite &&
+       (!valor("responsavel") ||
+        !valor("cpf_responsavel"))){
+
+        mensagem(
+            "Informe o nome e CPF do responsável pelo menor.",
+            false
+        );
+
+        return;
+
+    }
+
+    const dados = {};
+
+    campos.forEach(campo=>{
+
+        dados[campo] = valor(campo) || null;
+
+    });
+
+    dados.cpf = numeros(valor("cpf"));
+
+    dados.cpf_responsavel =
+    numeros(valor("cpf_responsavel")) || null;
+
+    dados.cep = numeros(valor("cep"));
+
+    const id = selecionado;
+
+    $("salvar").disabled = true;
+    $("cancelar").disabled = true;
+
+    $("salvar").textContent = "Salvando...";
+
+    try{
+
+        const {data,error} = await client
+            .from("clubistas")
+            .update(dados)
+            .eq("id",id)
+            .eq("criado_por",currentUser.id)
+            .select("id");
+
+        if(error) throw error;
+
+        if(!data || data.length!==1){
+
+            throw new Error("Registro não atualizado.");
+
+        }
+
+        await pesquisar();
+
+        mensagem(
+            "Cadastro atualizado com sucesso!",
+            true
+        );
+
+    }catch(error){
+
+        mensagem(
+
+            error.code==="23505"
+            ? "Já existe outro cadastro com esse CPF."
+            : "Não foi possível atualizar o cadastro.",
+
+            false
+
+        );
+
+    }finally{
+
+        $("salvar").disabled = false;
+        $("cancelar").disabled = false;
+
+        $("salvar").textContent = "Salvar alterações";
+
+    }
+
+});
+
+iniciar();
+
+</script>
+</body>
+</html>
+
