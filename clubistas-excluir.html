@@ -1,1 +1,327 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excluir Clubista | EngQuímica</title>
+
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f8fafc;color:#1e293b}
+[hidden]{display:none!important}
+header{background:#6d28d9;color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+header h1{margin:0;font-size:25px}
+header p{font-size:13px;color:#ede9fe}
+header a{color:white;text-decoration:none;border:1px solid #ffffff50;padding:12px;border-radius:8px}
+main{max-width:1000px;margin:auto;padding:25px 15px;min-height:75vh}
+section{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:22px;margin-bottom:18px}
+h2{color:#6d28d9;font-size:19px}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{border:0;border-radius:8px;padding:12px 18px;cursor:pointer;font-weight:bold;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.search{background:#6d28d9;color:white;margin-top:12px}
+.delete{background:#dc2626;color:white}
+.cancel{background:#e2e8f0;color:#334155}
+.item{border:1px solid #e2e8f0;border-radius:9px;padding:15px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.item p{font-size:13px;color:#64748b}
+.warning{color:#b91c1c;background:#fee2e2;padding:15px;border-radius:8px;line-height:1.6}
+#message{padding:12px;white-space:pre-wrap}
+#loading{text-align:center;padding:40px;color:#6d28d9}
+footer{text-align:center;background:#e2e8f0;padding:20px;font-size:12px;color:#64748b}
+</style>
+</head>
+
+<body>
+
+<div id="loading">Verificando acesso...</div>
+
+<div id="app" hidden>
+
+<header>
+<div>
+<h1>Excluir Clubista</h1>
+<p>EngQuímica — Clube de Ciências</p>
+</div>
+<a href="clubistas.html">← Voltar aos Clubistas</a>
+</header>
+
+<main>
+
+<section>
+<h2>Localizar cadastro</h2>
+
+<form id="searchForm">
+<label for="busca">Nome completo ou CPF</label>
+<input id="busca" placeholder="Digite o nome ou CPF">
+<button class="search" type="submit">Pesquisar</button>
+</form>
+
+<div id="resultados"></div>
+</section>
+
+<section id="confirmacao" hidden>
+
+<h2>Confirmar exclusão</h2>
+
+<p id="selecionado"></p>
+
+<p class="warning">
+Atenção: esta operação excluirá definitivamente
+o cadastro selecionado.
+</p>
+
+<button id="excluir" class="delete">
+Confirmar exclusão
+</button>
+
+<button id="cancelar" class="cancel">
+Cancelar
+</button>
+
+</section>
+
+<p id="message" role="status"></p>
+
+</main>
+
+<footer>EngQuímica | Clube de Ciências | Exclusão</footer>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://lxqyqpoqivwcelpfyfgo.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_VUC845r4HIRI08-6sfTY9Q_g8qyj0Y-";
+
+const $ = id => document.getElementById(id);
+
+let client;
+let currentUser;
+let selecionado = null;
+
+async function iniciar(){
+
+    try{
+
+        client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const {data,error} = await client.auth.getUser();
+
+        if(error || !data.user){
+            location.replace("index.html");
+            return;
+        }
+
+        currentUser = data.user;
+
+        client.auth.onAuthStateChange((event,session)=>{
+            if(!session){
+                $("app").hidden = true;
+                location.replace("index.html");
+            }
+        });
+
+        $("loading").hidden = true;
+        $("app").hidden = false;
+
+    }catch(error){
+
+        $("loading").textContent =
+        "Não foi possível verificar o acesso.";
+
+    }
+
+}
+
+function formatarCPF(cpf){
+
+    return String(cpf || "").replace(
+        /(\d{3})(\d{3})(\d{3})(\d{2})/,
+        "$1.$2.$3-$4"
+    );
+
+}
+
+async function pesquisar(){
+
+    if(!currentUser) return;
+
+    selecionado = null;
+    $("confirmacao").hidden = true;
+    $("resultados").textContent = "Pesquisando...";
+    $("message").textContent = "";
+
+    const termo = $("busca").value.trim();
+
+    let query = client
+        .from("clubistas")
+        .select("id,nome_completo,cpf")
+        .eq("criado_por",currentUser.id);
+
+    if(termo){
+
+        if(/^[\d.\-\s]+$/.test(termo)){
+
+            query = query.like(
+                "cpf",
+                "%" + termo.replace(/\D/g,"") + "%"
+            );
+
+        }else{
+
+            query = query.ilike(
+                "nome_completo",
+                "%" + termo + "%"
+            );
+
+        }
+
+    }
+
+    try{
+
+        const {data,error} = await query
+            .order("nome_completo")
+            .limit(100);
+
+        if(error) throw error;
+
+        $("resultados").replaceChildren();
+
+        if(!data.length){
+
+            $("resultados").textContent =
+            "Nenhum clubista encontrado.";
+
+            return;
+
+        }
+
+        data.forEach(clubista=>{
+
+            const item = document.createElement("div");
+            item.className = "item";
+
+            const info = document.createElement("div");
+
+            const nome = document.createElement("strong");
+            nome.textContent = clubista.nome_completo;
+
+            const cpf = document.createElement("p");
+            cpf.textContent =
+            "CPF: " + formatarCPF(clubista.cpf);
+
+            info.append(nome,cpf);
+
+            const botao = document.createElement("button");
+            botao.className = "delete";
+            botao.textContent = "Excluir";
+
+            botao.onclick = ()=>{
+
+                selecionado = clubista;
+
+                $("selecionado").textContent =
+                clubista.nome_completo +
+                " — CPF: " +
+                formatarCPF(clubista.cpf);
+
+                $("confirmacao").hidden = false;
+
+                $("confirmacao").scrollIntoView({
+                    behavior:"smooth"
+                });
+
+            };
+
+            item.append(info,botao);
+            $("resultados").append(item);
+
+        });
+
+    }catch(error){
+
+        $("resultados").textContent =
+        "Erro ao consultar os registros.";
+
+    }
+
+}
+
+$("searchForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    pesquisar();
+});
+
+$("cancelar").onclick = ()=>{
+
+    selecionado = null;
+    $("confirmacao").hidden = true;
+
+};
+
+$("excluir").onclick = async ()=>{
+
+    if(!selecionado || !currentUser) return;
+
+    const id = selecionado.id;
+
+    $("excluir").disabled = true;
+    $("cancelar").disabled = true;
+
+    try{
+
+        const {data,error} = await client
+            .from("clubistas")
+            .delete()
+            .eq("id",id)
+            .eq("criado_por",currentUser.id)
+            .select("id");
+
+        if(error) throw error;
+
+        if(!data || data.length !== 1){
+
+            throw new Error("Registro não excluído.");
+
+        }
+
+        await pesquisar();
+
+        $("message").style.color = "#15803d";
+
+        $("message").textContent =
+        "Clubista excluído com sucesso!";
+
+    }catch(error){
+
+        $("message").style.color = "#dc2626";
+
+        $("message").textContent =
+        "Não foi possível excluir o cadastro.";
+
+    }finally{
+
+        $("excluir").disabled = false;
+        $("cancelar").disabled = false;
+
+    }
+
+};
+
+iniciar();
+
+</script>
+</body>
+</html>
+
