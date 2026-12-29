@@ -1,1 +1,1496 @@
 
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EngQuímica</title>
+
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/apple-touch-icon.png">
+
+<meta name="theme-color" content="#164e63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EngQuímica">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ==========================
+   LOGIN
+========================== */
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(
+        135deg,
+        #083344,
+        #164e63,
+        #0891b2
+    );
+}
+
+.login-box {
+    width: 100%;
+    max-width: 390px;
+    padding: 35px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px #0003;
+}
+
+.logo {
+    width: 85px;
+    height: 85px;
+    background: #cffafe;
+    color: #164e63;
+    border-radius: 20px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo svg {
+    width: 48px;
+    height: 48px;
+}
+
+.login-box h1 {
+    text-align: center;
+    color: #164e63;
+    font-size: 30px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 10px 0 25px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+input:focus {
+    outline: 2px solid #a5f3fc;
+    border-color: #0891b2;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 45px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    background: none;
+    border: none;
+    color: #64748b;
+}
+
+.primary-button {
+    width: 100%;
+    padding: 14px;
+    background: #164e63;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.primary-button:hover {
+    background: #0e7490;
+}
+
+.message {
+    text-align: center;
+    color: #dc2626;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 15px;
+}
+
+.message.success {
+    color: #15803d;
+}
+
+.restricted {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+/* ==========================
+   CABEÇALHO
+========================== */
+
+header {
+    background: #164e63;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-title > svg {
+    width: 43px;
+    height: 43px;
+}
+
+.header-title h1 {
+    font-size: 28px;
+}
+
+.header-title p {
+    font-size: 12px;
+    color: #cffafe;
+    margin-top: 5px;
+}
+
+.header-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 13px;
+    background: #ffffff15;
+    color: white;
+    border: 1px solid #ffffff40;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.header-button:hover {
+    background: #ffffff30;
+}
+
+.header-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* ==========================
+   PAINEL PRINCIPAL
+========================== */
+
+.dashboard {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    width: 100%;
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px 25px;
+    flex: 1;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    color: #164e63;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.admin-information {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 12px;
+    margin-top: 15px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.admin-information svg {
+    color: #15803d;
+    flex-shrink: 0;
+}
+
+.date {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* ==========================
+   MÓDULOS
+========================== */
+
+.modules {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.module {
+    width: 100%;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid var(--color);
+    border-radius: 12px;
+    padding: 20px 12px;
+    color: #1e293b;
+    text-align: center;
+    box-shadow: 0 3px 10px #00000008;
+    transition: 0.2s;
+}
+
+.module:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px #00000015;
+}
+
+.module-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 13px;
+    background: var(--light);
+    color: var(--color);
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.module-icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+.module h3 {
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.module p {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+footer {
+    padding: 18px;
+    background: #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ==========================
+   MINHA CONTA
+========================== */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #0008;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+}
+
+.modal-content h2 {
+    color: #164e63;
+    margin-bottom: 20px;
+    font-size: 21px;
+}
+
+.modal-content p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.secondary-button {
+    width: 100%;
+    padding: 12px;
+    background: #e2e8f0;
+    color: #334155;
+    border: none;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+/* ==========================
+   RESPONSIVIDADE
+========================== */
+
+@media (max-width: 950px) {
+
+    .modules {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .modules {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    header {
+        padding: 15px;
+    }
+
+    .header-title h1 {
+        font-size: 23px;
+    }
+
+    .header-title > svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .header-title p {
+        font-size: 10px;
+    }
+
+    main {
+        padding: 20px 12px;
+    }
+
+    .module {
+        padding: 16px 8px;
+    }
+
+    .module h3 {
+        font-size: 13px;
+    }
+
+    .module p {
+        font-size: 11px;
+    }
+
+    .login-box {
+        padding: 25px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ==========================
+     TELA DE LOGIN
+========================== -->
+
+<section id="loginScreen" class="login-container">
+
+    <div class="login-box">
+
+        <div class="logo">
+            <i data-lucide="flask-conical"></i>
+        </div>
+
+        <h1>EngQuímica</h1>
+
+        <p class="subtitle">
+            Sistema Integrado de Engenharia Química
+        </p>
+
+        <form id="loginForm">
+
+            <label for="email">
+                E-mail do administrador
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Digite seu e-mail"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">
+                Senha
+            </label>
+
+            <div class="password-field">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Digite sua senha"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    id="togglePassword"
+                    class="toggle-password"
+                    aria-label="Mostrar ou ocultar senha"
+                >
+                    <i data-lucide="eye"></i>
+                </button>
+
+            </div>
+
+            <button
+                type="submit"
+                id="loginButton"
+                class="primary-button"
+                disabled
+            >
+                Conectando...
+            </button>
+
+        </form>
+
+        <p
+            id="loginMessage"
+            class="message"
+            role="status"
+        ></p>
+
+        <p class="restricted">
+            Acesso exclusivo ao administrador.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- ==========================
+     PAINEL PRINCIPAL
+========================== -->
+
+<section
+    id="dashboardScreen"
+    class="dashboard"
+    hidden
+>
+
+    <header>
+
+        <div class="header-title">
+
+            <i data-lucide="flask-conical"></i>
+
+            <div>
+
+                <h1>EngQuímica</h1>
+
+                <p>
+                    Sistema Integrado de Engenharia Química
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="header-buttons">
+
+            <button
+                id="accountButton"
+                class="header-button"
+            >
+                <i data-lucide="user-round"></i>
+                Minha conta
+            </button>
+
+            <button
+                id="logoutButton"
+                class="header-button"
+            >
+                <i data-lucide="log-out"></i>
+                Sair
+            </button>
+
+        </div>
+
+    </header>
+
+    <main>
+
+        <div class="welcome">
+
+            <h2>Painel Administrativo</h2>
+
+            <p>
+                Selecione um módulo para acessar
+                as ferramentas de gestão e engenharia.
+            </p>
+
+            <div class="admin-information">
+
+                <i data-lucide="shield-check"></i>
+
+                <div>
+
+                    <strong>Administrador</strong>
+
+                    <div id="adminEmail"></div>
+
+                </div>
+
+            </div>
+
+            <div
+                id="currentDate"
+                class="date"
+            ></div>
+
+        </div>
+
+        <div
+            id="modules"
+            class="modules"
+        ></div>
+
+        <p
+            id="dashboardMessage"
+            class="message"
+            role="status"
+        ></p>
+
+    </main>
+
+    <footer>
+
+        EngQuímica &copy;
+        <span id="year"></span>
+        | Sistema Integrado de Engenharia Química
+
+    </footer>
+
+</section>
+
+<!-- ==========================
+     ALTERAÇÃO DE SENHA
+========================== -->
+
+<div id="accountModal" class="modal" hidden>
+
+    <div class="modal-content">
+
+        <h2>Minha conta</h2>
+
+        <p>
+            Administrador:
+            <strong id="accountEmail"></strong>
+        </p>
+
+        <form id="passwordForm">
+
+            <label for="newPassword">
+                Nova senha
+            </label>
+
+            <input
+                type="password"
+                id="newPassword"
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="Mínimo de 8 caracteres"
+                required
+            >
+
+            <label for="confirmPassword">
+                Confirmar nova senha
+            </label>
+
+            <input
+                type="password"
+                id="confirmPassword"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <button
+                type="submit"
+                id="changePasswordButton"
+                class="primary-button"
+            >
+                Alterar senha
+            </button>
+
+        </form>
+
+        <p
+            id="accountMessage"
+            class="message"
+            role="status"
+        ></p>
+
+        <button
+            type="button"
+            id="closeAccountButton"
+            class="secondary-button"
+        >
+            Fechar
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* ==========================
+   CONFIGURAÇÃO SUPABASE
+========================== */
+
+const SUPABASE_URL =
+    "https://lxqyqpoqivwcelpfyfgo.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_VUC845r4HIRI08-6sfTY9Q_g8qyj0Y-";
+
+let client = null;
+let currentUser = null;
+
+/* ==========================
+   CONFIGURAÇÃO DOS MÓDULOS
+
+   available: false
+   Módulo ainda não publicado.
+
+   available: true
+   Módulo publicado e disponível.
+
+   page:
+   Endereço da página independente.
+========================== */
+
+const modules = [
+
+    {
+        title: "Óleo Residual",
+        description: "Tratamento e reciclagem de óleos",
+        icon: "droplets",
+        color: "#b45309",
+        light: "#fef3c7",
+        page: "oleo-residual.html",
+        available: false
+    },
+
+    {
+        title: "Biofertilizante",
+        description: "Produção e desenvolvimento de biofertilizantes",
+        icon: "sprout",
+        color: "#15803d",
+        light: "#dcfce7",
+        page: "biofertilizante.html",
+        available: false
+    },
+
+    {
+        title: "Sanitizantes",
+        description: "Formulações e processos de produção",
+        icon: "spray-can",
+        color: "#0891b2",
+        light: "#cffafe",
+        page: "sanitizantes.html",
+        available: false
+    },
+
+    {
+        title: "Cosméticos",
+        description: "Formulações e desenvolvimento de produtos",
+        icon: "flower-2",
+        color: "#be185d",
+        light: "#fce7f3",
+        page: "cosmeticos.html",
+        available: false
+    },
+
+    {
+        title: "Financeiro",
+        description: "Receitas, despesas, custos e resultados",
+        icon: "wallet",
+        color: "#15803d",
+        light: "#dcfce7",
+        page: "financeiro.html",
+        available: false
+    },
+
+    {
+        title: "Estoque",
+        description: "Matérias-primas, produtos e movimentações",
+        icon: "package",
+        color: "#c2410c",
+        light: "#ffedd5",
+        page: "estoque.html",
+        available: false
+    },
+
+    {
+        title: "Vendas",
+        description: "Pedidos, clientes e comercialização",
+        icon: "shopping-cart",
+        color: "#059669",
+        light: "#d1fae5",
+        page: "vendas.html",
+        available: false
+    },
+
+    {
+        title: "Fornecedores",
+        description: "Cadastro, contatos e fornecimentos",
+        icon: "truck",
+        color: "#0369a1",
+        light: "#e0f2fe",
+        page: "fornecedores.html",
+        available: false
+    },
+
+    {
+        title: "Controle de Qualidade",
+        description: "Ensaios, especificações e indicadores",
+        icon: "clipboard-check",
+        color: "#4338ca",
+        light: "#e0e7ff",
+        page: "controle-qualidade.html",
+        available: false
+    },
+
+    {
+        title: "Laudos",
+        description: "Documentos e relatórios técnicos",
+        icon: "file-text",
+        color: "#475569",
+        light: "#e2e8f0",
+        page: "laudos.html",
+        available: false
+    },
+
+    {
+        title: "Análise da Água",
+        description: "Parâmetros físicos, químicos e analíticos",
+        icon: "waves",
+        color: "#2563eb",
+        light: "#dbeafe",
+        page: "analise-agua.html",
+        available: false
+    },
+
+    {
+        title: "Análise do Solo",
+        description: "Caracterização e propriedades do solo",
+        icon: "shovel",
+        color: "#92400e",
+        light: "#fef3c7",
+        page: "analise-solo.html",
+        available: false
+    },
+
+    {
+        title: "Clube de Ciências",
+        description: "Projetos, pesquisas e atividades científicas",
+        icon: "microscope",
+        color: "#7c3aed",
+        light: "#ede9fe",
+        page: "clube-ciencias.html",
+        available: false
+    }
+
+];
+
+/* ==========================
+   ELEMENTOS
+========================== */
+
+const $ = id => document.getElementById(id);
+
+function updateIcons() {
+
+    if (window.lucide) {
+
+        window.lucide.createIcons();
+
+    }
+
+}
+
+function setMessage(id, text, success = false) {
+
+    const element = $(id);
+
+    element.textContent = text;
+
+    element.classList.toggle(
+        "success",
+        success
+    );
+
+}
+
+/* ==========================
+   DATA E ANO
+========================== */
+
+$("currentDate").textContent =
+
+    new Date().toLocaleDateString(
+
+        "pt-BR",
+
+        {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }
+
+    );
+
+$("year").textContent =
+    new Date().getFullYear();
+
+/* ==========================
+   RENDERIZAR MÓDULOS
+========================== */
+
+function renderModules() {
+
+    const container = $("modules");
+
+    container.innerHTML = "";
+
+    modules.forEach(module => {
+
+        const card =
+            document.createElement("button");
+
+        card.type = "button";
+
+        card.className = "module";
+
+        card.style.setProperty(
+            "--color",
+            module.color
+        );
+
+        card.style.setProperty(
+            "--light",
+            module.light
+        );
+
+        card.innerHTML = `
+
+            <div class="module-icon">
+
+                <i data-lucide="${module.icon}"></i>
+
+            </div>
+
+            <h3>${module.title}</h3>
+
+            <p>${module.description}</p>
+
+        `;
+
+        card.addEventListener("click", () => {
+
+            if (!currentUser) return;
+
+            if (module.available) {
+
+                window.location.href =
+                    module.page;
+
+            } else {
+
+                setMessage(
+
+                    "dashboardMessage",
+
+                    module.title +
+                    ": módulo em desenvolvimento."
+
+                );
+
+            }
+
+        });
+
+        container.appendChild(card);
+
+    });
+
+    updateIcons();
+
+}
+
+/* ==========================
+   MOSTRAR OU OCULTAR SENHA
+========================== */
+
+function resetPasswordVisibility() {
+
+    $("password").type = "password";
+
+    $("togglePassword").innerHTML =
+        '<i data-lucide="eye"></i>';
+
+    updateIcons();
+
+}
+
+$("togglePassword").addEventListener(
+
+    "click",
+
+    function () {
+
+        const field = $("password");
+
+        field.type =
+
+            field.type === "password"
+
+            ? "text"
+
+            : "password";
+
+        this.innerHTML =
+
+            field.type === "password"
+
+            ? '<i data-lucide="eye"></i>'
+
+            : '<i data-lucide="eye-off"></i>';
+
+        updateIcons();
+
+    }
+
+);
+
+/* ==========================
+   CONTROLE DE TELAS
+
+   Este projeto deve possuir somente
+   a conta autorizada do administrador.
+
+   O cadastro público deve permanecer
+   desativado no Supabase.
+========================== */
+
+function showLogin() {
+
+    currentUser = null;
+
+    $("dashboardScreen").hidden = true;
+
+    $("loginScreen").hidden = false;
+
+    $("accountModal").hidden = true;
+
+    $("modules").innerHTML = "";
+
+    $("adminEmail").textContent = "";
+
+    $("accountEmail").textContent = "";
+
+    $("passwordForm").reset();
+
+    $("password").value = "";
+
+    resetPasswordVisibility();
+
+}
+
+function showDashboard(session) {
+
+    if (!session || !session.user) {
+
+        showLogin();
+
+        return;
+
+    }
+
+    currentUser = session.user;
+
+    $("adminEmail").textContent =
+        currentUser.email || "";
+
+    $("accountEmail").textContent =
+        currentUser.email || "";
+
+    renderModules();
+
+    $("loginScreen").hidden = true;
+
+    $("dashboardScreen").hidden = false;
+
+    $("password").value = "";
+
+    resetPasswordVisibility();
+
+    setMessage("loginMessage", "");
+
+    setMessage("dashboardMessage", "");
+
+}
+
+/* ==========================
+   INICIALIZAR SUPABASE
+========================== */
+
+async function initialize() {
+
+    try {
+
+        if (!window.supabase) {
+
+            throw new Error(
+                "Biblioteca Supabase indisponível."
+            );
+
+        }
+
+        client = window.supabase.createClient(
+
+            SUPABASE_URL,
+
+            SUPABASE_KEY,
+
+            {
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true
+                }
+            }
+
+        );
+
+        client.auth.onAuthStateChange(
+
+            (event, session) => {
+
+                if (!session) {
+
+                    showLogin();
+
+                } else if (
+
+                    $("dashboardScreen").hidden ||
+
+                    currentUser?.id !== session.user.id
+
+                ) {
+
+                    showDashboard(session);
+
+                }
+
+            }
+
+        );
+
+        const { data, error } =
+
+            await client.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+
+            showDashboard(data.session);
+
+        } else {
+
+            showLogin();
+
+        }
+
+        $("loginButton").disabled = false;
+
+        $("loginButton").textContent =
+            "Entrar no sistema";
+
+    } catch (error) {
+
+        console.error(error);
+
+        showLogin();
+
+        setMessage(
+
+            "loginMessage",
+
+            "Não foi possível conectar ao Supabase."
+
+        );
+
+        $("loginButton").textContent =
+            "Conexão indisponível";
+
+    }
+
+}
+
+/* ==========================
+   LOGIN
+========================== */
+
+$("loginForm").addEventListener(
+
+    "submit",
+
+    async function (event) {
+
+        event.preventDefault();
+
+        if (!client) return;
+
+        $("loginButton").disabled = true;
+
+        $("loginButton").textContent =
+            "Entrando...";
+
+        setMessage("loginMessage", "");
+
+        try {
+
+            const { data, error } =
+
+                await client.auth.signInWithPassword({
+
+                    email:
+                        $("email").value.trim(),
+
+                    password:
+                        $("password").value
+
+                });
+
+            if (error || !data.session) {
+
+                setMessage(
+
+                    "loginMessage",
+
+                    "E-mail ou senha inválidos."
+
+                );
+
+                return;
+
+            }
+
+            showDashboard(data.session);
+
+        } catch (error) {
+
+            setMessage(
+
+                "loginMessage",
+
+                "Erro de conexão. Tente novamente."
+
+            );
+
+        } finally {
+
+            $("loginButton").disabled = false;
+
+            $("loginButton").textContent =
+                "Entrar no sistema";
+
+        }
+
+    }
+
+);
+
+/* ==========================
+   LOGOUT
+========================== */
+
+$("logoutButton").addEventListener(
+
+    "click",
+
+    async function () {
+
+        if (!client) return;
+
+        this.disabled = true;
+
+        try {
+
+            const { error } =
+
+                await client.auth.signOut();
+
+            if (error) throw error;
+
+            $("loginForm").reset();
+
+            showLogin();
+
+        } catch (error) {
+
+            setMessage(
+
+                "dashboardMessage",
+
+                "Não foi possível encerrar a sessão."
+
+            );
+
+        } finally {
+
+            this.disabled = false;
+
+        }
+
+    }
+
+);
+
+/* ==========================
+   MINHA CONTA
+========================== */
+
+$("accountButton").addEventListener(
+
+    "click",
+
+    () => {
+
+        if (!currentUser) return;
+
+        $("passwordForm").reset();
+
+        setMessage("accountMessage", "");
+
+        $("accountModal").hidden = false;
+
+    }
+
+);
+
+$("closeAccountButton").addEventListener(
+
+    "click",
+
+    () => {
+
+        $("accountModal").hidden = true;
+
+        $("passwordForm").reset();
+
+    }
+
+);
+
+/* ==========================
+   ALTERAR SENHA
+========================== */
+
+$("passwordForm").addEventListener(
+
+    "submit",
+
+    async function (event) {
+
+        event.preventDefault();
+
+        if (!client || !currentUser) return;
+
+        const password =
+            $("newPassword").value;
+
+        const confirmation =
+            $("confirmPassword").value;
+
+        if (password.length < 8) {
+
+            setMessage(
+
+                "accountMessage",
+
+                "A senha deve possuir pelo menos 8 caracteres."
+
+            );
+
+            return;
+
+        }
+
+        if (password !== confirmation) {
+
+            setMessage(
+
+                "accountMessage",
+
+                "As senhas não coincidem."
+
+            );
+
+            return;
+
+        }
+
+        $("changePasswordButton").disabled = true;
+
+        try {
+
+            const { error } =
+
+                await client.auth.updateUser({
+
+                    password: password
+
+                });
+
+            if (error) throw error;
+
+            setMessage(
+
+                "accountMessage",
+
+                "Senha alterada com sucesso.",
+
+                true
+
+            );
+
+            this.reset();
+
+        } catch (error) {
+
+            setMessage(
+
+                "accountMessage",
+
+                "Não foi possível alterar a senha. Entre novamente se necessário."
+
+            );
+
+        } finally {
+
+            $("changePasswordButton").disabled = false;
+
+        }
+
+    }
+
+);
+
+/* ==========================
+   INICIAR APLICAÇÃO
+========================== */
+
+updateIcons();
+
+initialize();
+
+</script>
+
+</body>
+</html>
