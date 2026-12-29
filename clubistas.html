@@ -1,1 +1,425 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Clubistas | EngQuímica</title>
+
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+header {
+    background: #6d28d9;
+    color: white;
+    padding: 25px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-title svg {
+    width: 40px;
+    height: 40px;
+}
+
+header h1 {
+    font-size: 27px;
+}
+
+header p {
+    font-size: 13px;
+    color: #ede9fe;
+    margin-top: 5px;
+}
+
+.back-button {
+    background: #ffffff20;
+    border: 1px solid #ffffff50;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px 20px;
+    min-height: 75vh;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    color: #6d28d9;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.modules {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+}
+
+.module {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid var(--color);
+    border-radius: 12px;
+    padding: 25px 15px;
+    text-align: center;
+    text-decoration: none;
+    color: #1e293b;
+    box-shadow: 0 3px 10px #00000008;
+    transition: 0.2s;
+}
+
+.module:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px #00000015;
+}
+
+.module-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    background: var(--light);
+    color: var(--color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+.module-icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+.module h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.module p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+footer {
+    background: #e2e8f0;
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+#loading {
+    padding: 50px 20px;
+    text-align: center;
+    color: #6d28d9;
+}
+
+@media (max-width: 1000px) {
+
+    .modules {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .modules {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    header {
+        padding: 18px;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    main {
+        padding: 20px 12px;
+    }
+
+    .module {
+        padding: 20px 10px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="loading">
+    Verificando acesso...
+</div>
+
+<div id="app" hidden>
+
+<header>
+
+    <div class="header-title">
+
+        <i data-lucide="users"></i>
+
+        <div>
+            <h1>Clubistas</h1>
+            <p>Clube de Ciências — EngQuímica</p>
+        </div>
+
+    </div>
+
+    <a href="clube-ciencias.html" class="back-button">
+        <i data-lucide="arrow-left"></i>
+        Voltar ao Clube de Ciências
+    </a>
+
+</header>
+
+<main>
+
+    <div class="welcome">
+
+        <h2>Gestão de Clubistas</h2>
+
+        <p>
+            Selecione a operação desejada.
+        </p>
+
+    </div>
+
+    <div class="modules">
+
+        <!-- CADASTRAR -->
+
+        <a href="clubistas-cadastrar.html"
+           class="module"
+           style="--color:#15803d; --light:#dcfce7;">
+
+            <div class="module-icon">
+                <i data-lucide="user-plus"></i>
+            </div>
+
+            <h3>Cadastrar</h3>
+
+            <p>
+                Cadastrar novos integrantes
+                do Clube de Ciências.
+            </p>
+
+        </a>
+
+        <!-- EXCLUIR -->
+
+        <a href="clubistas-excluir.html"
+           class="module"
+           style="--color:#dc2626; --light:#fee2e2;">
+
+            <div class="module-icon">
+                <i data-lucide="user-minus"></i>
+            </div>
+
+            <h3>Excluir</h3>
+
+            <p>
+                Gerenciar a exclusão
+                de cadastros.
+            </p>
+
+        </a>
+
+        <!-- EDITAR -->
+
+        <a href="clubistas-editar.html"
+           class="module"
+           style="--color:#2563eb; --light:#dbeafe;">
+
+            <div class="module-icon">
+                <i data-lucide="user-pen"></i>
+            </div>
+
+            <h3>Editar</h3>
+
+            <p>
+                Atualizar informações
+                dos clubistas.
+            </p>
+
+        </a>
+
+        <!-- LOCALIZAR -->
+
+        <a href="clubistas-localizar.html"
+           class="module"
+           style="--color:#c2410c; --light:#ffedd5;">
+
+            <div class="module-icon">
+                <i data-lucide="search"></i>
+            </div>
+
+            <h3>Localizar</h3>
+
+            <p>
+                Pesquisar e consultar
+                clubistas cadastrados.
+            </p>
+
+        </a>
+
+        <!-- CURRÍCULO -->
+
+        <a href="clubistas-curriculo.html"
+           class="module"
+           style="--color:#7c3aed; --light:#ede9fe;">
+
+            <div class="module-icon">
+                <i data-lucide="file-text"></i>
+            </div>
+
+            <h3>Currículo</h3>
+
+            <p>
+                Histórico de projetos, eventos,
+                certificados e atividades científicas.
+            </p>
+
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+
+    EngQuímica | Clube de Ciências | Clubistas
+    &copy; <span id="year"></span>
+
+</footer>
+
+</div>
+
+<script>
+
+/* CONFIGURAÇÃO SUPABASE */
+
+const SUPABASE_URL =
+    "https://lxqyqpoqivwcelpfyfgo.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_VUC845r4HIRI08-6sfTY9Q_g8qyj0Y-";
+
+/* VERIFICAÇÃO DE AUTENTICAÇÃO */
+
+async function verificarAcesso() {
+
+    try {
+
+        const client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const { data, error } =
+            await client.auth.getUser();
+
+        if (error || !data.user) {
+
+            window.location.replace("index.html");
+
+            return;
+
+        }
+
+        client.auth.onAuthStateChange((event, session) => {
+
+            if (!session) {
+
+                window.location.replace("index.html");
+
+            }
+
+        });
+
+        document.getElementById("loading").hidden = true;
+
+        document.getElementById("app").hidden = false;
+
+        document.getElementById("year").textContent =
+            new Date().getFullYear();
+
+        if (window.lucide) {
+
+            window.lucide.createIcons();
+
+        }
+
+    } catch (error) {
+
+        document.getElementById("loading").textContent =
+            "Erro ao verificar o acesso. Atualize a página.";
+
+        console.error(error);
+
+    }
+
+}
+
+verificarAcesso();
+
+</script>
+
+</body>
+</html>
+
